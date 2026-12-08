@@ -1,0 +1,359 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'displayName', 'defaultMarket', 'defaultCountry', 'currency',
+        'defaultProfitMargin', 'preferredCategories', 'preferredPlatforms',
+        'defaultAdLanguage', 'whatsappNumber', 'codEnabled',
+        'freeDeliveryEnabled', 'defaultDeliveryFee', 'defaultAdCost',
+        'defaultOtherCost', 'dailyReportEnabled', 'priceAlertEnabled',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'displayName', 'defaultMarket', 'defaultCountry', 'currency',
+        'defaultProfitMargin', 'preferredCategories', 'preferredPlatforms',
+        'defaultAdLanguage', 'whatsappNumber', 'codEnabled',
+        'freeDeliveryEnabled', 'defaultDeliveryFee', 'defaultAdCost',
+        'defaultOtherCost', 'dailyReportEnabled', 'priceAlertEnabled',
+        'createdAt', 'updatedAt'
+      ])
+      && isBoundedString(data.displayName, 120)
+      && data.defaultMarket in ['pakistan', 'global']
+      && isNonEmptyString(data.defaultCountry, 64)
+      && isNonEmptyString(data.currency, 8)
+      && data.defaultProfitMargin is number && data.defaultProfitMargin >= 0 && data.defaultProfitMargin <= 500
+      && isValidStringList(data.preferredCategories, 12)
+      && isValidStringList(data.preferredPlatforms, 8)
+      && data.defaultAdLanguage in ['urdu', 'english', 'roman_urdu']
+      && isBoundedString(data.whatsappNumber, 32)
+      && data.codEnabled is bool
+      && data.freeDeliveryEnabled is bool
+      && data.defaultDeliveryFee is number && data.defaultDeliveryFee >= 0 && data.defaultDeliveryFee <= 1000000
+      && data.defaultAdCost is number && data.defaultAdCost >= 0 && data.defaultAdCost <= 1000000
+      && data.defaultOtherCost is number && data.defaultOtherCost >= 0 && data.defaultOtherCost <= 1000000
+      && data.dailyReportEnabled is bool
+      && data.priceAlertEnabled is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedProduct(data) {
+      return data.keys().hasAll([
+        'ownerId', 'productId', 'title', 'category', 'country', 'currency',
+        'supplierPrice', 'marketSellingPrice', 'demandScore', 'competitionScore',
+        'winningScore', 'trendGrowth', 'sources', 'availability', 'imageUrl',
+        'isShortlisted', 'notes', 'aiRecommendation', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'productId', 'title', 'category', 'country', 'currency',
+        'supplierPrice', 'marketSellingPrice', 'demandScore', 'competitionScore',
+        'winningScore', 'trendGrowth', 'sources', 'availability', 'imageUrl',
+        'isShortlisted', 'notes', 'aiRecommendation', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidId(data.productId)
+      && isNonEmptyString(data.title, 180)
+      && isNonEmptyString(data.category, 80)
+      && isNonEmptyString(data.country, 64)
+      && isNonEmptyString(data.currency, 8)
+      && data.supplierPrice is number && data.supplierPrice >= 0 && data.supplierPrice <= 100000000
+      && data.marketSellingPrice is number && data.marketSellingPrice >= 0 && data.marketSellingPrice <= 100000000
+      && data.demandScore is number && data.demandScore >= 0 && data.demandScore <= 100
+      && data.competitionScore is number && data.competitionScore >= 0 && data.competitionScore <= 100
+      && data.winningScore is number && data.winningScore >= 0 && data.winningScore <= 100
+      && isNonEmptyString(data.trendGrowth, 64)
+      && isValidStringList(data.sources, 10)
+      && isNonEmptyString(data.availability, 80)
+      && isBoundedString(data.imageUrl, 512)
+      && data.isShortlisted is bool
+      && isBoundedString(data.notes, 600)
+      && data.aiRecommendation in ['High Potential', 'Medium Potential', 'Low Potential']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdPoster(data) {
+      return data.keys().hasAll([
+        'ownerId', 'productId', 'productTitle', 'language', 'format',
+        'templateId', 'headline', 'subheadline', 'benefits', 'ctaText',
+        'sellingPriceDisplay', 'originalCostDisplay', 'currency',
+        'codEnabled', 'freeDeliveryEnabled', 'whatsappNumber', 'bgTheme',
+        'imageUrl', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'productId', 'productTitle', 'language', 'format',
+        'templateId', 'headline', 'subheadline', 'benefits', 'ctaText',
+        'sellingPriceDisplay', 'originalCostDisplay', 'currency',
+        'codEnabled', 'freeDeliveryEnabled', 'whatsappNumber', 'bgTheme',
+        'imageUrl', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isValidId(data.productId)
+      && isNonEmptyString(data.productTitle, 180)
+      && data.language in ['urdu', 'english', 'roman_urdu']
+      && data.format in ['fb_post', 'ig_post', 'ig_story', 'fb_story', 'banner']
+      && isNonEmptyString(data.templateId, 48)
+      && isNonEmptyString(data.headline, 200)
+      && isBoundedString(data.subheadline, 260)
+      && isValidStringList(data.benefits, 6)
+      && isNonEmptyString(data.ctaText, 120)
+      && isNonEmptyString(data.sellingPriceDisplay, 48)
+      && isBoundedString(data.originalCostDisplay, 48)
+      && isNonEmptyString(data.currency, 8)
+      && data.codEnabled is bool
+      && data.freeDeliveryEnabled is bool
+      && isBoundedString(data.whatsappNumber, 32)
+      && isNonEmptyString(data.bgTheme, 48)
+      && isBoundedString(data.imageUrl, 512)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyReport(data) {
+      return data.keys().hasAll([
+        'ownerId', 'country', 'categories', 'summary', 'trendingItems',
+        'risingDemandItems', 'lowCompetitionItems', 'seasonalOpportunities',
+        'pakistanHighlights', 'globalHighlights', 'groundingSources',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'country', 'categories', 'summary', 'trendingItems',
+        'risingDemandItems', 'lowCompetitionItems', 'seasonalOpportunities',
+        'pakistanHighlights', 'globalHighlights', 'groundingSources',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isNonEmptyString(data.country, 64)
+      && isValidStringList(data.categories, 12)
+      && isNonEmptyString(data.summary, 1500)
+      && isValidStringList(data.trendingItems, 10)
+      && isValidStringList(data.risingDemandItems, 10)
+      && isValidStringList(data.lowCompetitionItems, 10)
+      && isValidStringList(data.seasonalOpportunities, 8)
+      && isBoundedString(data.pakistanHighlights, 1000)
+      && isBoundedString(data.globalHighlights, 1000)
+      && isValidStringList(data.groundingSources, 15)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidIntegration(data) {
+      return data.keys().hasAll([
+        'ownerId', 'kind', 'platform', 'label', 'urlOrHandle',
+        'status', 'autoCaption', 'scheduleEnabled', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'kind', 'platform', 'label', 'urlOrHandle',
+        'status', 'autoCaption', 'scheduleEnabled', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.kind in ['website', 'supplier', 'social']
+      && isNonEmptyString(data.platform, 64)
+      && isNonEmptyString(data.label, 120)
+      && isBoundedString(data.urlOrHandle, 300)
+      && data.status in ['pending_oauth', 'configured', 'api_pending', 'disconnected']
+      && data.autoCaption is bool
+      && data.scheduleEnabled is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPublishHistory(data) {
+      return data.keys().hasAll([
+        'ownerId', 'posterId', 'productTitle', 'platforms', 'caption',
+        'hashtags', 'scheduledFor', 'status', 'statusNote',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'posterId', 'productTitle', 'platforms', 'caption',
+        'hashtags', 'scheduledFor', 'status', 'statusNote',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isNonEmptyString(data.posterId, 128)
+      && isNonEmptyString(data.productTitle, 180)
+      && isValidStringList(data.platforms, 6)
+      && isNonEmptyString(data.caption, 1500)
+      && isValidStringList(data.hashtags, 15)
+      && isBoundedString(data.scheduledFor, 64)
+      && data.status in ['approved_pending_api', 'scheduled_pending_api', 'published', 'failed']
+      && isBoundedString(data.statusNote, 400)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'defaultMarket', 'defaultCountry', 'currency',
+          'defaultProfitMargin', 'preferredCategories', 'preferredPlatforms',
+          'defaultAdLanguage', 'whatsappNumber', 'codEnabled',
+          'freeDeliveryEnabled', 'defaultDeliveryFee', 'defaultAdCost',
+          'defaultOtherCost', 'dailyReportEnabled', 'priceAlertEnabled',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /savedProducts/{itemId} {
+      allow get: if isValidId(itemId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(itemId)
+        && isVerifiedUser()
+        && isValidSavedProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidSavedProduct(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().productId == existing().productId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'supplierPrice', 'marketSellingPrice', 'demandScore',
+          'competitionScore', 'winningScore', 'trendGrowth',
+          'availability', 'isShortlisted', 'notes', 'aiRecommendation',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+    }
+
+    match /adPosters/{posterId} {
+      allow get: if isValidId(posterId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(posterId)
+        && isVerifiedUser()
+        && isValidAdPoster(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(posterId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidAdPoster(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().productId == existing().productId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'language', 'format', 'templateId', 'headline', 'subheadline',
+          'benefits', 'ctaText', 'sellingPriceDisplay', 'originalCostDisplay',
+          'currency', 'codEnabled', 'freeDeliveryEnabled', 'whatsappNumber',
+          'bgTheme', 'updatedAt'
+        ]);
+      allow delete: if isValidId(posterId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+    }
+
+    match /dailyReports/{reportId} {
+      allow get: if isValidId(reportId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(reportId)
+        && isVerifiedUser()
+        && isValidDailyReport(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(reportId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+    }
+
+    match /integrations/{integrationId} {
+      allow get: if isValidId(integrationId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(integrationId)
+        && isVerifiedUser()
+        && isValidIntegration(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(integrationId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidIntegration(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().kind == existing().kind
+        && incoming().platform == existing().platform
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'urlOrHandle', 'status', 'autoCaption', 'scheduleEnabled', 'updatedAt'
+        ]);
+      allow delete: if isValidId(integrationId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+    }
+
+    match /publishHistory/{entryId} {
+      allow get: if isValidId(entryId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(entryId)
+        && isVerifiedUser()
+        && isValidPublishHistory(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(entryId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && existing().status != 'published'
+        && isValidPublishHistory(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().posterId == existing().posterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'statusNote', 'scheduledFor', 'updatedAt'
+        ]);
+      allow delete: if isValidId(entryId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+    }
+  }
+}

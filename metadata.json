@@ -1,0 +1,6 @@
+{
+  "name": "Global AI Product Hunter",
+  "description": "Discover Trends. Find Winning Products. Grow Globally. AI-powered global market research, profit calculator, Urdu/English ad poster studio, and multi-channel e-commerce hub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

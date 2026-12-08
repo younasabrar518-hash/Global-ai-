@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user workspace settings and market preferences.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "maxLength": 120 },
+        "defaultMarket": { "type": "string", "enum": ["pakistan", "global"] },
+        "defaultCountry": { "type": "string", "maxLength": 64 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "defaultProfitMargin": { "type": "number" },
+        "preferredCategories": { "type": "array" },
+        "preferredPlatforms": { "type": "array" },
+        "defaultAdLanguage": { "type": "string", "enum": ["urdu", "english", "roman_urdu"] },
+        "whatsappNumber": { "type": "string", "maxLength": 32 },
+        "codEnabled": { "type": "boolean" },
+        "freeDeliveryEnabled": { "type": "boolean" },
+        "defaultDeliveryFee": { "type": "number" },
+        "defaultAdCost": { "type": "number" },
+        "defaultOtherCost": { "type": "number" },
+        "dailyReportEnabled": { "type": "boolean" },
+        "priceAlertEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "displayName",
+        "defaultMarket",
+        "defaultCountry",
+        "currency",
+        "defaultProfitMargin",
+        "preferredCategories",
+        "preferredPlatforms",
+        "defaultAdLanguage",
+        "whatsappNumber",
+        "codEnabled",
+        "freeDeliveryEnabled",
+        "defaultDeliveryFee",
+        "defaultAdCost",
+        "defaultOtherCost",
+        "dailyReportEnabled",
+        "priceAlertEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedProduct": {
+      "title": "SavedProduct",
+      "description": "Saved winning product with supplier pricing, market scores, and shortlist notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 64 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "supplierPrice": { "type": "number" },
+        "marketSellingPrice": { "type": "number" },
+        "demandScore": { "type": "number" },
+        "competitionScore": { "type": "number" },
+        "winningScore": { "type": "number" },
+        "trendGrowth": { "type": "string", "maxLength": 64 },
+        "sources": { "type": "array" },
+        "availability": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 512 },
+        "isShortlisted": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "aiRecommendation": { "type": "string", "enum": ["High Potential", "Medium Potential", "Low Potential"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "productId",
+        "title",
+        "category",
+        "country",
+        "currency",
+        "supplierPrice",
+        "marketSellingPrice",
+        "demandScore",
+        "competitionScore",
+        "winningScore",
+        "trendGrowth",
+        "sources",
+        "availability",
+        "imageUrl",
+        "isShortlisted",
+        "notes",
+        "aiRecommendation",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdPoster": {
+      "title": "AdPoster",
+      "description": "Saved AI advertisement poster configuration and copy.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "maxLength": 180 },
+        "language": { "type": "string", "enum": ["urdu", "english", "roman_urdu"] },
+        "format": { "type": "string", "enum": ["fb_post", "ig_post", "ig_story", "fb_story", "banner"] },
+        "templateId": { "type": "string", "maxLength": 48 },
+        "headline": { "type": "string", "maxLength": 200 },
+        "subheadline": { "type": "string", "maxLength": 260 },
+        "benefits": { "type": "array" },
+        "ctaText": { "type": "string", "maxLength": 120 },
+        "sellingPriceDisplay": { "type": "string", "maxLength": 48 },
+        "originalCostDisplay": { "type": "string", "maxLength": 48 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "codEnabled": { "type": "boolean" },
+        "freeDeliveryEnabled": { "type": "boolean" },
+        "whatsappNumber": { "type": "string", "maxLength": 32 },
+        "bgTheme": { "type": "string", "maxLength": 48 },
+        "imageUrl": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "productId",
+        "productTitle",
+        "language",
+        "format",
+        "templateId",
+        "headline",
+        "subheadline",
+        "benefits",
+        "ctaText",
+        "sellingPriceDisplay",
+        "originalCostDisplay",
+        "currency",
+        "codEnabled",
+        "freeDeliveryEnabled",
+        "whatsappNumber",
+        "bgTheme",
+        "imageUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyReport": {
+      "title": "DailyReport",
+      "description": "AI-generated daily market research brief for selected country and categories.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "country": { "type": "string", "maxLength": 64 },
+        "categories": { "type": "array" },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "trendingItems": { "type": "array" },
+        "risingDemandItems": { "type": "array" },
+        "lowCompetitionItems": { "type": "array" },
+        "seasonalOpportunities": { "type": "array" },
+        "pakistanHighlights": { "type": "string", "maxLength": 1000 },
+        "globalHighlights": { "type": "string", "maxLength": 1000 },
+        "groundingSources": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "country",
+        "categories",
+        "summary",
+        "trendingItems",
+        "risingDemandItems",
+        "lowCompetitionItems",
+        "seasonalOpportunities",
+        "pakistanHighlights",
+        "globalHighlights",
+        "groundingSources",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Integration": {
+      "title": "Integration",
+      "description": "Connected or pending website, supplier, or social media platform configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["website", "supplier", "social"] },
+        "platform": { "type": "string", "maxLength": 64 },
+        "label": { "type": "string", "maxLength": 120 },
+        "urlOrHandle": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending_oauth", "configured", "api_pending", "disconnected"] },
+        "autoCaption": { "type": "boolean" },
+        "scheduleEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "platform",
+        "label",
+        "urlOrHandle",
+        "status",
+        "autoCaption",
+        "scheduleEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublishHistory": {
+      "title": "PublishHistory",
+      "description": "Social publishing approval queue and API delivery status record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "posterId": { "type": "string", "maxLength": 128 },
+        "productTitle": { "type": "string", "maxLength": 180 },
+        "platforms": { "type": "array" },
+        "caption": { "type": "string", "maxLength": 1500 },
+        "hashtags": { "type": "array" },
+        "scheduledFor": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["approved_pending_api", "scheduled_pending_api", "published", "failed"] },
+        "statusNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "posterId",
+        "productTitle",
+        "platforms",
+        "caption",
+        "hashtags",
+        "scheduledFor",
+        "status",
+        "statusNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user workspace settings and preferences."
+    },
+    "/savedProducts/{itemId}": {
+      "schema": { "$ref": "#/entities/SavedProduct" },
+      "description": "User-saved products and price/demand tracking entries."
+    },
+    "/adPosters/{posterId}": {
+      "schema": { "$ref": "#/entities/AdPoster" },
+      "description": "User-saved AI advertisement posters."
+    },
+    "/dailyReports/{reportId}": {
+      "schema": { "$ref": "#/entities/DailyReport" },
+      "description": "User-generated daily AI market research reports."
+    },
+    "/integrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/Integration" },
+      "description": "User-configured website, supplier, and social media integrations."
+    },
+    "/publishHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/PublishHistory" },
+      "description": "Social publishing approval queue and status log."
+    }
+  }
+}
